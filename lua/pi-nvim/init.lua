@@ -450,6 +450,7 @@ local function start()
         return
     end
     vim.api.nvim_buf_set_option(state.buf, "buflisted", false)
+    vim.keymap.set("t", "<C-z>", "<Nop>", { buffer = state.buf, desc = "Disable suspending Pi" })
     vim.defer_fn(function()
         if state.job and not state.connected then
             notify("Pi extension did not connect within five seconds", vim.log.levels.ERROR)
