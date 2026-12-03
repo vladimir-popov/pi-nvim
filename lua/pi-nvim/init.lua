@@ -495,6 +495,44 @@ local function send_command(args)
     end
 end
 
+--- Opens or focuses Pi and appends text to its editable input without submitting it.
+--- Calls callback exactly once from Neovim's main loop with an error string or nil.
+function M.paste_prompt(text, callback)
+    if type(text) ~= "string" or text:match("^%s*$") then
+        error("text must be a non-empty string")
+    end
+    if type(callback) ~= "function" then
+        error("callback must be a function")
+    end
+    local completed = false
+    local function finish(err)
+        if completed then
+            return
+        end
+        completed = true
+        vim.schedule(function()
+            callback(err)
+        end)
+    end
+    if not state.config then
+        finish("pi-nvim.setup() has not been called")
+        return
+    end
+    if not state.job or vim.fn.jobwait({ state.job }, 0)[1] ~= -1 then
+        start()
+    else
+        enter_window()
+    end
+    if not state.job then
+        finish("failed to start Pi")
+        return
+    end
+    socket_request({ type = "paste_prompt", text = text }, finish)
+    vim.defer_fn(function()
+        finish("timed out waiting for Pi to confirm draft insertion")
+    end, state.config.connection_timeout)
+end
+
 --- Captures the current Visual selection and sends it to Pi with source metadata.
 --- Starts the managed Pi session if needed; reports failure if it cannot be started.
 local function transfer_selection(prompt)

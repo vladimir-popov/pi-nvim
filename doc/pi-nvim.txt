@@ -114,7 +114,7 @@ Usage                                            *pi-nvim-usage*
   editor text is preserved.
 - Select text in Visual mode and run `:Pi {prompt}` to insert the selection,
   prompt, and a trailing newline into Pi's input editor without submitting it.
-- In Pi, run `/open` to choose and open a path mentioned in the latest
+- In Pi, run `/open-in-nvim` to choose and open a path mentioned in the latest
   assistant message. Ask Pi to list open buffers or open a file; it can select
   an optional source interval (line and column range, with character-, line-,
   or block-wise selection).

@@ -90,6 +90,19 @@ export function createRequestHandler(
     return async (request) => {
         if (!isRecord(request)) throw new Error("Request must be a JSON object");
 
+        if (request.type === "paste_prompt") {
+            if (typeof request.text !== "string" || request.text.trim() === "") {
+                throw new Error("text must be a non-empty string");
+            }
+            const context = getContext();
+            if (typeof context.ui.getEditorText() !== "string") {
+                throw new Error("Pi input editor is unavailable");
+            }
+            context.ui.pasteToEditor(request.text);
+            context.ui.setWidget("pi-nvim:refresh", undefined);
+            return {};
+        }
+
         if (request.type === "submit_prompt") {
             if (typeof request.prompt !== "string") throw new Error("prompt must be a string");
             const context = getContext();
@@ -254,11 +267,11 @@ export default function piNvimExtension(pi: PiApi): void {
     pi.registerShortcut("alt+o", {
         description: "Open a file mentioned in the latest assistant message",
         handler: async () => {
-            await pi.sendUserMessage("/open", { expandPromptTemplates: true });
+            await pi.sendUserMessage("/open-in-nvim", { expandPromptTemplates: true });
         },
     });
 
-    pi.registerCommand("open", {
+    pi.registerCommand("open-in-nvim", {
         description: "Open a file mentioned in the latest assistant message",
         async handler(_args, ctx) {
             const entries = ctx.sessionManager.getBranch();

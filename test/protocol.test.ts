@@ -201,6 +201,23 @@ test("returns a correlated error for malformed JSON when its id is recoverable",
     socket.destroy();
 });
 
+test("pastes an editable draft without submitting and preserves multiline text", async () => {
+    const pasted: string[] = [];
+    const text = "first line\\nsecond line";
+    const context = {
+        isIdle: () => false,
+        ui: {
+            getEditorText: () => "existing draft",
+            pasteToEditor: (value: string) => pasted.push(value),
+            setWidget: () => {},
+        },
+    };
+    const pi = { sendUserMessage: async () => assert.fail("draft must not be submitted") };
+    const handler = createRequestHandler(pi, () => context);
+    await handler({ type: "paste_prompt", text });
+    assert.deepEqual(pasted, [text]);
+});
+
 test("submits prompt and queues follow-up while busy", async () => {
     const sent: unknown[][] = [];
     const pi = { sendUserMessage: async (...args: unknown[]) => sent.push(args) };
@@ -344,10 +361,10 @@ test("registers Neovim tools and forwards their calls over the session socket", 
     try {
         piNvimExtension(pi as any);
         assert.deepEqual([...tools.keys()], ["list_buffers", "open_file"]);
-        assert.ok(commands.has("open"));
+        assert.ok(commands.has("open-in-nvim"));
         assert.ok(shortcuts.has("alt+o"));
         await shortcuts.get("alt+o").handler();
-        assert.deepEqual(sent, [["/open", { expandPromptTemplates: true }]]);
+        assert.deepEqual(sent, [["/open-in-nvim", { expandPromptTemplates: true }]]);
         const listSchema = tools.get("list_buffers").parameters;
         const openSchema = tools.get("open_file").parameters;
         assert.equal(listSchema.type, "object");
@@ -405,7 +422,7 @@ test("registers Neovim tools and forwards their calls over the session socket", 
         );
         const pickerNotices: Array<{ message: string; level: string }> = [];
         let choices: string[] = [];
-        await commands.get("open").handler("", {
+        await commands.get("open-in-nvim").handler("", {
             sessionManager: {
                 getBranch: () => [
                     { type: "message", message: { role: "assistant", content: "old.ts" } },
@@ -441,7 +458,7 @@ test("registers Neovim tools and forwards their calls over the session socket", 
             },
         );
         const previousRequestCount = received.length;
-        await commands.get("open").handler("", {
+        await commands.get("open-in-nvim").handler("", {
             sessionManager: {
                 getBranch: () => [{ type: "message", message: { role: "assistant", content: "No paths." } }],
             },
@@ -452,7 +469,7 @@ test("registers Neovim tools and forwards their calls over the session socket", 
         });
         assert.equal(received.length, previousRequestCount);
         assert.equal(pickerNotices[0].level, "info");
-        await commands.get("open").handler("", {
+        await commands.get("open-in-nvim").handler("", {
             sessionManager: {
                 getBranch: () => [
                     { type: "message", message: { role: "assistant", content: "src/cancel.ts" } },
@@ -464,7 +481,7 @@ test("registers Neovim tools and forwards their calls over the session socket", 
             },
         });
         assert.equal(received.length, previousRequestCount);
-        await commands.get("open").handler("", {
+        await commands.get("open-in-nvim").handler("", {
             sessionManager: {
                 getBranch: () => [{ type: "message", message: { role: "assistant", content: "missing.ts" } }],
             },

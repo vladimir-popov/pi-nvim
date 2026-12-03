@@ -16,6 +16,19 @@ Unmatched responses are ignored. There are no unsolicited messages and no versio
 
 ## Requests and responses
 
+### Paste an editable draft
+
+```json
+{
+    "id": "req-1",
+    "type": "paste_prompt",
+    "text": "Review these changes\\nPlease check the error handling."
+}
+```
+
+`text` must be non-empty. The extension appends it at the current input-editor cursor, preserving
+existing draft content. The operation does not submit or queue a message.
+
 ### Submit a prompt
 
 ```json
