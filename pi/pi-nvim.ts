@@ -264,13 +264,6 @@ export default function piNvimExtension(pi: PiApi): void {
         },
     });
 
-    pi.registerShortcut("alt+o", {
-        description: "Open a file mentioned in the latest assistant message",
-        handler: async () => {
-            await pi.sendUserMessage("/open-in-nvim", { expandPromptTemplates: true });
-        },
-    });
-
     pi.registerCommand("open-in-nvim", {
         description: "Open a file mentioned in the latest assistant message",
         async handler(_args, ctx) {

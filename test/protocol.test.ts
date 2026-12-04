@@ -362,9 +362,8 @@ test("registers Neovim tools and forwards their calls over the session socket", 
         piNvimExtension(pi as any);
         assert.deepEqual([...tools.keys()], ["list_buffers", "open_file"]);
         assert.ok(commands.has("open-in-nvim"));
-        assert.ok(shortcuts.has("alt+o"));
-        await shortcuts.get("alt+o").handler();
-        assert.deepEqual(sent, [["/open-in-nvim", { expandPromptTemplates: true }]]);
+        assert.equal(shortcuts.size, 0);
+        assert.deepEqual(sent, []);
         const listSchema = tools.get("list_buffers").parameters;
         const openSchema = tools.get("open_file").parameters;
         assert.equal(listSchema.type, "object");
